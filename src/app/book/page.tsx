@@ -1,15 +1,17 @@
-'use client'
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Link from 'next/link';
-import React from 'react';
+import Link from "next/link";
+import React from "react";
 
 export default function Book() {
-  
-
-  const [appointment, setAppointment] = useState({ name: '', date: '', time: '' });
+  const [appointment, setAppointment] = useState({
+    name: "",
+    date: "",
+    time: "",
+  });
   const [message, setMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -20,19 +22,19 @@ export default function Book() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(appointment),
       });
-      const data = await response.json();
 
-      if (response.ok) {
-        const contentType = response.headers.get("content-type");
-        if (contentType && contentType.indexOf("application/json") !== -1) {
-          toast.success("Appointment booked successfully!");
-        } else {
-          toast.success(
-            "Appointment booked successfully, but no data returned."
-          );
-        }
+      if (
+        response.ok &&
+        response.headers.get("content-type")?.includes("application/json")
+      ) {
+        const data = await response.json();
+        toast.success("Appointment booked successfully!");
+      } else if (response.ok) {
+        toast.success("Appointment booked successfully, but no data returned.");
       } else {
         console.error("Non-200 response", response);
+        const text = await response.text();
+        console.error("Response text:", text);
         toast.error("Failed to book appointment.");
       }
     } catch (error) {
@@ -40,7 +42,6 @@ export default function Book() {
       toast.error("An error occurred.");
     }
   };
-
 
   return (
     <div className="container mx-auto p-4">
@@ -82,8 +83,7 @@ export default function Book() {
           Volver a reservas
         </Link>
       </div>
-      <ToastContainer/>
+      <ToastContainer />
     </div>
   );
 }
-
