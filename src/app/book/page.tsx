@@ -19,7 +19,7 @@ export default function Book() {
       });
 
       if (response.ok) {
-        const data = await response.json(); // estas seguro que no tenes que hacer esto antes del response.json()?
+        const data = await response.json(); // estas seguro que no tenes que hacer esto antes del if response.ok
         toast.success('Appointment booked successfully!');
       } else {
         console.error('Non-200 response', response);
