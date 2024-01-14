@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Link from 'next/link';
+import React from 'react';
 
 export default function Book() {
   
@@ -14,14 +15,22 @@ export default function Book() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      const response = await fetch("/api/appointments", {
+      const response = await fetch("/api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(appointment),
       });
+      const data = await response.json();
+
       if (response.ok) {
-        const data = await response.json();
-        toast.success("Appointment booked successfully!");
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.indexOf("application/json") !== -1) {
+          toast.success("Appointment booked successfully!");
+        } else {
+          toast.success(
+            "Appointment booked successfully, but no data returned."
+          );
+        }
       } else {
         console.error("Non-200 response", response);
         toast.error("Failed to book appointment.");
@@ -30,8 +39,8 @@ export default function Book() {
       console.error("Fetch error:", error);
       toast.error("An error occurred.");
     }
-    
   };
+
 
   return (
     <div className="container mx-auto p-4">
