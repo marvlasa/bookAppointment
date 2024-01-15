@@ -1,45 +1,42 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import Link from "next/link";
-import React from "react";
+import { useState } from 'react';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import Link from 'next/link';
+import React from 'react';
 
 export default function Book() {
   const [appointment, setAppointment] = useState({
-    name: "",
-    date: "",
-    time: "",
+    name: '',
+    date: '',
+    time: '',
   });
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      const response = await fetch("/api", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(appointment),
       });
 
-      if (
-        response.ok &&
-        response.headers.get("content-type")?.includes("application/json")
-      ) {
+      if (response.ok) {
         const data = await response.json();
-        toast.success("Appointment booked successfully!");
+        toast.success('Appointment booked successfully!');
       } else if (response.ok) {
-        toast.success("Appointment booked successfully, but no data returned.");
+        toast.success('Appointment booked successfully, but no data returned.');
       } else {
-        console.error("Non-200 response", response);
+        console.error('Non-200 response', response);
         const text = await response.text();
-        console.error("Response text:", text);
-        toast.error("Failed to book appointment.");
+        console.error('Response text:', text);
+        toast.error('Failed to book appointment.');
       }
     } catch (error) {
-      console.error("Fetch error:", error);
-      toast.error("An error occurred.");
+      console.error('Fetch error:', error);
+      toast.error('An error occurred.');
     }
   };
 
