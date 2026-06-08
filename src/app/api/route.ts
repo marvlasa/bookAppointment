@@ -1,5 +1,5 @@
 
-import type { NextApiRequest, NextApiResponse } from 'next';
+import { NextRequest, NextResponse } from 'next/server';
 
 interface Appointment {
   name: string;
@@ -9,22 +9,23 @@ interface Appointment {
 
 let appointments: Appointment[] = [];
 
-export function GET(req: NextApiRequest, res: NextApiResponse) {
-  res.status(200).json(appointments);
+export function GET() {
+  return NextResponse.json(appointments);
 }
 
-export function POST(req: NextApiRequest, res: NextApiResponse) {
+export async function POST(req: NextRequest) {
   try {
-    const newAppointment: Appointment = req.body;
+    const newAppointment: Appointment = await req.json();
     if (!newAppointment.name || !newAppointment.date || !newAppointment.time) {
-  return res.status(400).json({ error: 'Invalid input data' });
-}
+      return NextResponse.json({ error: 'Invalid input data' }, { status: 400 });
+    }
     appointments.push(newAppointment);
-    res.status(201).json({ message: 'Appointment created', appointment: newAppointment });
-     console.log("Received POST request:", req.body);
-     res.status(200).json({ message: 'Test response' });
+    return NextResponse.json(
+      { message: 'Appointment created', appointment: newAppointment },
+      { status: 201 }
+    );
   } catch (error) {
-    console.error("POST API Error:", error);
-    res.status(500).json({ error: 'Internal Server Error' });
+    console.error('POST API Error:', error);
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
